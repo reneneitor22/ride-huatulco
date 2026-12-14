@@ -1,0 +1,18 @@
+<section id="cobro" data-transition="fade" style="background:#f6f4f2;color:#14213d;font-family:Jost, Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:row;gap:64px;align-items:start">
+<div style="display:flex;flex-direction:column;gap:36px;width:900px">
+<p style="font-size:24px;letter-spacing:4px;text-transform:uppercase;color:#0f8b8d;font-weight:500">Cobro</p>
+<h2 style="font-size:64px;font-weight:300;line-height:1.05">Precio cerrado. Efectivo, tarjeta o Apple Pay.</h2>
+<div style="display:flex;flex-direction:column;gap:0">
+<div style="padding:16px 0;border-top:1px solid #d8d4ce;display:flex;flex-direction:column;gap:4px"><p style="font-size:30px;font-weight:500">Tarifa por zona</p><p style="font-size:25px;color:#4a5568;line-height:1.3">Como el pizarrón del sitio, pero transparente y editable desde el panel. Se parte del tabulador real.</p></div>
+<div style="padding:16px 0;border-top:1px solid #d8d4ce;display:flex;flex-direction:column;gap:4px"><p style="font-size:30px;font-weight:500">Efectivo</p><p style="font-size:25px;color:#4a5568;line-height:1.3">El chofer cobra y confirma en su app. La comisión se descuenta de su saldo o de sus viajes con tarjeta.</p></div>
+<div style="padding:16px 0;border-top:1px solid #d8d4ce;display:flex;flex-direction:column;gap:4px"><p style="font-size:30px;font-weight:500">Tarjeta, Apple Pay, Google Pay</p><p style="font-size:25px;color:#4a5568;line-height:1.3">Se autoriza al pedir y se cobra al terminar (Stripe, 3.6% + $3; las wallets no cuestan extra). Al chofer se le liquida cada semana por SPEI.</p></div>
+<div style="padding:16px 0;border-top:1px solid #d8d4ce;display:flex;flex-direction:column;gap:4px"><p style="font-size:30px;font-weight:500">Si el banco rechaza</p><p style="font-size:25px;color:#4a5568;line-height:1.3">Al pedir: cambia a efectivo antes de que salga el chofer. Al terminar: efectivo, otra tarjeta o queda pendiente en su cuenta. El chofer cobra igual.</p></div>
+<div style="padding:16px 0;border-top:1px solid #d8d4ce;border-bottom:1px solid #d8d4ce;display:flex;flex-direction:column;gap:4px"><p style="font-size:30px;font-weight:500">Comisión de la plataforma</p><p style="font-size:25px;color:#4a5568;line-height:1.3">Ejemplo en la demo: 15%. Es un número a decidir con los choferes, no con la app.</p></div>
+</div>
+</div>
+<div style="display:flex;gap:32px;align-items:start;padding:120px 0 0 0">
+<img src="/_blob/f566dc88fc0bd93b11421ecbc1f8bdd7" alt="Pasajero autorizando la tarjeta al pedir el viaje, con botón de Apple Pay" style="width:334px;height:668px;object-fit:contain">
+<img src="/_blob/eb903807a7eeeb2ae22e673a8cadba59" alt="El banco rechazó el cobro: otra tarjeta, efectivo o dejar pendiente" style="width:334px;height:668px;object-fit:contain">
+</div>
+<aside>La demo valida la tarjeta de verdad (Luhn, vigencia, CVC) y simula las tres salidas con tarjetas de prueba tipo Stripe: 4242 aprueba, 0002 rechaza al autorizar, 0341 autoriza pero falla al cobrar. No cobra nada. Stripe real entra cuando Axel tenga cuenta y razón social.</aside>
+</section>

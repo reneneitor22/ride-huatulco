@@ -1,0 +1,17 @@
+<section id="tecnica" data-transition="fade" style="background:#f6f4f2;color:#14213d;font-family:Jost, Arial, sans-serif;padding:128px 128px 160px;display:flex;flex-direction:column;gap:36px">
+<div style="display:flex;flex-direction:column;gap:12px">
+<p style="font-size:24px;letter-spacing:4px;text-transform:uppercase;color:#0f8b8d;font-weight:500">Plataforma técnica</p>
+<h2 style="font-size:72px;font-weight:300;line-height:1.05">Piezas probadas, costo fijo casi cero.</h2>
+</div>
+<table style="font-size:26px;color:#14213d;width:1664px">
+<tr style="background:#ebe8e3"><th style="width:22%;text-align:left;font-weight:500;padding:14px 18px">Pieza</th><th style="width:30%;text-align:left;font-weight:500">Con qué</th><th style="width:48%;text-align:left;font-weight:500">Por qué</th></tr>
+<tr><td>App pasajero</td><td>PWA (web instalable)</td><td>Sin tiendas: llega por WhatsApp o QR en hoteles y aeropuerto</td></tr>
+<tr><td>App chofer</td><td>Expo · React Native</td><td>iOS y Android con un código; GPS en segundo plano</td></tr>
+<tr><td>Backend</td><td>Supabase (Postgres, PostGIS, Realtime)</td><td>Ubicación en vivo y login por teléfono ya resueltos</td></tr>
+<tr><td>Mapas y rutas</td><td>MapLibre + OpenStreetMap · OSRM</td><td>Gratis; es lo que usa la demo. Google Maps sólo si hace falta</td></tr>
+<tr><td>Cobro con tarjeta</td><td>Stripe</td><td>3.6% + $3 por cargo; liquidación a choferes por SPEI</td></tr>
+<tr><td>Panel</td><td>Web</td><td>Tarifas, choferes, viajes, comisión</td></tr>
+</table>
+<p style="font-size:28px;color:#4a5568;line-height:1.4;width:1664px">Costos fijos del MVP: Supabase 0–25 USD/mes · Apple Developer 99 USD/año · Google Play 25 USD una vez · Stripe por transacción. Lo caro es la gente: desarrollo, soporte por WhatsApp y liquidaciones.</p>
+<aside>Ninguna pieza es experimental. La demo ya corre sobre MapLibre y OSRM. La app del chofer va nativa por el GPS en segundo plano; la del pasajero no lo necesita.</aside>
+</section>

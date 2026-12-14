@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Demo · app de viajes Huatulco</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" integrity="sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V" crossorigin="anonymous">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
+<style>
+:root{--papel:#f6f4f2;--tinta:#14213d;--teal:#0f8b8d;--teal2:#0c6f71;--gris:#6b7280;--linea:#e6e2dd;--ok:#1f9d55;--warn:#d97706;--bad:#dc2626;--bezel:#111316}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Jost,system-ui,sans-serif;font-weight:400;background:var(--papel);color:var(--tinta);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+select,input{font:inherit;color:inherit}
+.top{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1px solid var(--linea);flex-wrap:wrap}
+.top .brand{font-weight:300;font-size:22px;letter-spacing:.01em}
+.top .brand small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);font-weight:500}
+.pill{font-size:12px;padding:6px 12px;border:1px solid var(--linea);border-radius:999px;color:var(--gris);background:#fff}
+.sw{display:flex;align-items:center;gap:8px;font-size:13px;margin-left:auto}
+.sw .tog{width:44px;height:24px;border-radius:999px;background:#d8d4ce;position:relative;transition:.2s}
+.sw .tog::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.sw .tog.on{background:var(--teal)}.sw .tog.on::after{left:23px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--tinta);color:#fff;border-radius:12px;padding:14px 18px;font-weight:500;font-size:15px;width:100%;transition:.15s}
+.btn:active{transform:scale(.98)}
+.btn.sec{background:#fff;color:var(--tinta);border:1px solid var(--linea)}
+.btn.teal{background:var(--teal)}
+.btn.ghost{background:transparent;color:var(--gris);padding:10px}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.btn.sm{width:auto;padding:9px 14px;font-size:13px;border-radius:10px}
+.btn.sos{background:var(--bad);color:#fff}
+.pie{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--linea)}
+.pie a,.pie button{font-size:12px;color:var(--gris);background:none;padding:0;text-decoration:underline}
+.sosbox{border:1px solid #f0c2c2;background:#fde4e4;border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.sosbox p{color:#7a1f1f}
+body.seguir .tabs,body.seguir #dev-cho,body.seguir #dev-pan,body.seguir .sw,body.seguir .foot{display:none!important}
+.hist{display:flex;flex-direction:column;gap:8px;margin:10px 0}.hist .card{padding:10px 12px}
+.tabs{display:none;gap:6px;padding:10px 16px;border-bottom:1px solid var(--linea)}
+.tabs button{flex:1;padding:10px;border-radius:10px;border:1px solid var(--linea);background:#fff;font-size:14px}
+.tabs button.on{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+.stage{display:flex;gap:26px;justify-content:center;align-items:flex-start;padding:26px 16px 40px;flex-wrap:wrap}
+.dev{position:relative;background:var(--bezel);border-radius:40px;padding:12px;box-shadow:0 24px 60px rgba(20,33,61,.18)}
+.dev .lbl{position:absolute;top:-24px;left:14px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gris);font-weight:500}
+.phone{width:372px}
+.phone .screen{width:348px;height:720px;border-radius:30px;overflow:hidden;background:#fff;position:relative;display:flex;flex-direction:column}
+.tablet{width:580px}
+.tablet .screen{width:556px;height:720px;border-radius:22px;overflow:hidden;background:#fff;position:relative;display:flex;flex-direction:column}
+.map{flex:1;min-height:0;position:relative}
+.maplibregl-ctrl-attrib{font-size:9px}
+.sheet{background:#fff;border-top:1px solid var(--linea);padding:16px 18px 20px;max-height:62%;overflow:auto;box-shadow:0 -10px 30px rgba(20,33,61,.08)}
+.sheet h2{font-weight:300;font-size:22px;line-height:1.1;margin-bottom:6px}
+.sheet p{font-size:13.5px;color:var(--gris);line-height:1.4}
+.eyebrow{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--teal);font-weight:500;margin-bottom:6px}
+.row{display:flex;gap:10px;align-items:center}
+.row.sb{justify-content:space-between}
+.field{margin:10px 0}
+.field label{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--gris);margin-bottom:4px}
+.field select,.field input{width:100%;padding:11px 12px;border:1px solid var(--linea);border-radius:10px;background:#fff;font-size:15px;appearance:none;-webkit-appearance:none}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%236b7280' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.field input:invalid{border-color:#f0c2c2}
+.precio{font-size:34px;font-weight:300;letter-spacing:-.01em}
+.precio small{font-size:13px;color:var(--gris);font-weight:400;letter-spacing:0}
+.seg{display:flex;border:1px solid var(--linea);border-radius:10px;overflow:hidden}
+.seg button{flex:1;padding:10px;font-size:14px;background:#fff}
+.seg button.on{background:var(--tinta);color:#fff}
+.card{border:1px solid var(--linea);border-radius:14px;padding:12px 14px;background:#fff}
+.card.dark{background:var(--tinta);color:#fff;border-color:transparent}
+.card.dark p{color:#b9c1d4}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font-weight:500;font-size:16px}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:3px 8px;border-radius:999px;background:#e6f4f4;color:var(--teal2);font-weight:500}
+.badge.ok{background:#e4f5ea;color:var(--ok)}.badge.warn{background:#fdf0dc;color:var(--warn)}.badge.bad{background:#fde4e4;color:var(--bad)}.badge.gray{background:#eee;color:var(--gris)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi{border:1px solid var(--linea);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font-weight:300;font-size:26px;line-height:1.1}
+.kpi span{font-size:11px;color:var(--gris);letter-spacing:.06em;text-transform:uppercase}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;font-weight:500;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--gris);padding:6px 6px;border-bottom:1px solid var(--linea)}
+td{padding:7px 6px;border-bottom:1px solid #f0edea;vertical-align:top}
+tr.live td{background:#f3fafa}
+.spin{width:22px;height:22px;border:2.5px solid #dcd8d2;border-top-color:var(--teal);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.stars{display:flex;gap:6px}.stars button{font-size:30px;color:#d8d4ce;line-height:1}.stars button.on{color:#f0b429}
+.prog{height:6px;background:#eee;border-radius:3px;overflow:hidden}.prog i{display:block;height:100%;background:var(--teal);width:0;transition:.3s}
+.mk{width:14px;height:14px;border-radius:50%;background:var(--teal);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.mk.pin{background:var(--tinta)}.mk.dest{background:var(--bad)}
+.mk.car{width:30px;height:30px;border-radius:9px;background:var(--tinta);display:grid;place-items:center;font-size:15px;border:2px solid #fff}
+.mk.car.idle{background:#8a93a8}
+.mk.car.argos::after{content:"";position:absolute;right:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--ok);border:2px solid #fff}
+.pan-head{padding:16px 20px 10px;border-bottom:1px solid var(--linea);display:flex;justify-content:space-between;align-items:flex-end}
+.pan-body{padding:14px 20px;overflow:auto;flex:1}
+.pan-body h3{font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gris);margin:14px 0 8px}
+.pan-map{height:170px;border-radius:12px;overflow:hidden;border:1px solid var(--linea)}
+.tiny{font-size:11.5px;color:var(--gris)}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.argos-box{background:#0b0c0e;color:#f3f4f6;border-radius:14px;padding:14px;font-size:13px}
+.argos-box .eyebrow{color:#2fd27c}
+.argos-box .g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.argos-box .g div{background:#16181c;border-radius:10px;padding:8px 10px}
+.argos-box .g b{display:block;font-weight:400;font-size:18px}
+.argos-box .g span{font-size:10.5px;color:#8b919b;text-transform:uppercase;letter-spacing:.08em}
+.argos-box .al{margin-top:8px;padding:8px 10px;border-radius:10px;background:#1d2025;border-left:3px solid #ffb020}
+.argos-box .al.ok{border-left-color:#2fd27c}.argos-box .al.bad{border-left-color:#ff4d42}
+.foot{text-align:center;font-size:12px;color:var(--gris);padding:0 20px 30px}
+@media (max-width:1080px){.stage{gap:20px}}
+@media (max-width:900px){
+  .tabs{display:flex}
+  .stage{padding:22px 12px 30px}
+  .dev{display:none;padding:8px;border-radius:30px}.dev.on{display:block}
+  .phone,.tablet{width:min(100%,372px)}
+  .phone .screen,.tablet .screen{width:100%;height:min(720px,calc(100svh - 170px))}
+  .kpis{grid-template-columns:1fr 1fr}
+  .tw table{min-width:520px}
+  .top{padding:12px 16px}.top .brand{font-size:19px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><small>Demo clickeable · Huatulco</small>App de viajes (nombre por definir)</div>
+  <span class="pill">Modo demo · tiempo acelerado · ningún cargo real</span>
+  <div class="sw"><span>ARGOS</span><button class="tog" id="tog-argos" aria-label="ARGOS"></button><button class="btn sm sec" data-act="reset">Reiniciar</button></div>
+</header>
+<nav class="tabs" id="tabs">
+  <button class="on" data-tab="pax">Pasajero</button><button data-tab="cho">Chofer</button><button data-tab="pan">Panel</button>
+</nav>
+<main class="stage">
+  <section class="dev phone on" id="dev-pax"><span class="lbl">Pasajero · Sofía</span><div class="screen"><div class="map" id="map-pax"></div><div class="sheet" id="sh-pax"></div></div></section>
+  <section class="dev phone" id="dev-cho"><span class="lbl">Chofer · Luis</span><div class="screen"><div class="map" id="map-cho"></div><div class="sheet" id="sh-cho"></div></div></section>
+  <section class="dev tablet" id="dev-pan"><span class="lbl">Panel de la plataforma</span><div class="screen"><div class="pan-head"><div><div class="eyebrow">Hoy · Huatulco</div><h2 style="font-weight:300;font-size:22px">Operación en vivo</h2></div><div class="row"><label class="tiny">Comisión <input id="com" type="number" min="0" max="40" value="15" style="width:52px;padding:4px 6px;border:1px solid var(--linea);border-radius:8px"> %</label></div></div><div class="pan-body"><div id="pan-top"></div><h3>Mapa en vivo</h3><div class="pan-map" id="map-pan"></div><div id="pan-bot"></div></div></div></section>
+</main>
+<p class="foot">Mapa y rutas reales (OpenStreetMap · OSRM). Tarifas de ejemplo por zona, ajustables al tabulador real. Los viajes anteriores del día son datos de demostración.</p>
+
+<script src="rutas.js"></script>
+<script>
+// ---------- Lugares (puntos de recogida/destino) ----------
+const P={
+  HUX:{n:'Aeropuerto HUX',z:'apto',c:[15.7753,-96.2626]},
+  DRE:{n:'Dreams · Tangolunda',z:'tang',c:[15.7712,-96.0918]},
+  BAR:{n:'Barceló · Tangolunda',z:'tang',c:[15.7722,-96.0948]},
+  BRI:{n:'Las Brisas · Tangolunda',z:'tang',c:[15.7662,-96.0962]},
+  SEC:{n:'Secrets · Conejos',z:'conejos',c:[15.7768,-96.0880]},
+  CRU:{n:'La Crucecita · centro',z:'cruce',c:[15.7700,-96.1340]},
+  STA:{n:'Santa Cruz · muelle',z:'stacruz',c:[15.7560,-96.1330]},
+  CHA:{n:'Bahía Chahué',z:'chahue',c:[15.7652,-96.1215]},
+  MAG:{n:'Bahía Maguey',z:'playas',c:[15.7450,-96.1590]},
+  COP:{n:'Parque Copalita',z:'copalita',c:[15.7905,-96.0530]},
+};
+const ZN={apto:'Aeropuerto',tang:'Tangolunda',conejos:'Conejos',cruce:'Crucecita',stacruz:'Santa Cruz',chahue:'Chahué',playas:'Playas oeste',copalita:'Copalita'};
+// Tarifas de EJEMPLO zona→zona (MXN). Ajustar al tabulador real antes de enseñar precios como definitivos.
+const T={
+  'apto-tang':450,'apto-conejos':500,'apto-cruce':400,'apto-stacruz':420,'apto-chahue':420,'apto-playas':480,'apto-copalita':520,
+  'cruce-stacruz':60,'cruce-chahue':60,'cruce-tang':100,'cruce-conejos':120,'cruce-playas':150,'cruce-copalita':180,
+  'stacruz-chahue':60,'stacruz-tang':110,'stacruz-conejos':130,'stacruz-playas':120,'stacruz-copalita':190,
+  'chahue-tang':80,'chahue-conejos':100,'chahue-playas':150,'chahue-copalita':170,
+  'tang-conejos':70,'tang-playas':200,'tang-copalita':120,'conejos-playas':220,'conejos-copalita':110,'playas-copalita':260,
+};
+function tarifa(o,d){const a=P[o].z,b=P[d].z;if(a===b)return 50;return T[a+'-'+b]??T[b+'-'+a]??null}
+function tarifaKm(km){return Math.max(50,Math.round((40+18*km)/10)*10)}
+
+// ---------- Estado ----------
+const q=new URLSearchParams(location.search);const AUTO=q.get('auto');
+// ARGOS sólo en local: la liga pública no lo enseña ni con ?argos=1
+const CON_ARGOS=['localhost','127.0.0.1'].includes(location.hostname);
+const S={
+  argos:CON_ARGOS&&q.get('argos')==='1',
+  estado:'idle', // idle | buscando | solicitud | acamino | esperando | enviaje | cobro | calificar | recibo
+  v:null, comision:15, hora:toHora(new Date()),
+  cho:{n:'Luis Hernández',ini:'LH',coche:'Nissan Versa 2021 · blanco',placas:'ABC-123-D (demo)',rating:4.9,califs:212,online:true,pos:[15.7718,-96.1292]},
+  otros:[
+    {n:'Mariana R.',pos:[15.7572,-96.1318],est:'libre',coche:'Chevrolet Aveo 2019',v:11.8,obd:48.2,rep:39.0},
+    {n:'Jorge M.',pos:[15.7660,-96.1200],est:'en viaje',coche:'Nissan March 2020',v:14.0,obd:62.5,rep:61.9},
+    {n:'Toño V.',pos:[15.7735,-96.1012],est:'libre',coche:'Nissan Versa 2018',v:13.9,obd:30.1,rep:30.0},
+  ],
+  viajes:[], // del día (los primeros son de ejemplo)
+  stars:0, tarjetaOk:false, timer:null, deuda:0, pago:{ctx:null,fase:null},
+  programados:[], sos:null, facturas:0,
+};
+const SEGUIR=q.get('viaje');
+const SOPORTE=t=>'https://wa.me/?text='+encodeURIComponent(t); // número de soporte por definir: wa.me sin número abre el selector de WhatsApp
+const WALLET=(window.ApplePaySession||/Mac|iPhone|iPad/.test(navigator.platform))?'Apple Pay':'Google Pay';
+function toHora(d){return d.toTimeString().slice(0,5)}
+function fmt(n){return '$'+Math.round(n).toLocaleString('es-MX')}
+// Viajes de ejemplo del día
+[['07:40','DRE','HUX','tarjeta','Luis Hernández'],['08:15','CRU','STA','efectivo','Mariana R.'],['09:02','HUX','SEC','tarjeta','Jorge M.'],['10:30','CHA','CRU','efectivo','Toño V.'],['11:10','SEC','CHA','tarjeta','Luis Hernández'],['12:05','STA','BAR','efectivo','Mariana R.']].forEach(([h,o,d,m,c],i)=>{
+  const km=kmRuta(o,d);S.viajes.push({id:1000+i,hora:h,o,d,km,tarifa:tarifa(o,d)??tarifaKm(km),metodo:m,estado:'terminado',cho:c,demo:true,mio:i===0||i===4,obd:km*(1+(Math.random()-.5)*.04)});
+});
+
+// ---------- Geometría ----------
+function hav(a,b){const R=6371,dLa=(b[0]-a[0])*Math.PI/180,dLo=(b[1]-a[1])*Math.PI/180,x=Math.sin(dLa/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function kmRuta(o,d){const r=RUTAS[o+'-'+d]||RUTAS[d+'-'+o];return r?r.km:+(hav(P[o].c,P[d].c)*1.35).toFixed(2)}
+const cacheR={};
+// Devuelve {pts:[[lat,lng]...],km}. 1) OSRM en vivo 2) rutas.js 3) línea recta
+async function ruta(a,b,ka,kb){
+  const key=a.join(',')+'|'+b.join(',');if(cacheR[key])return cacheR[key];
+  try{
+    const ctl=new AbortController();setTimeout(()=>ctl.abort(),3500);
+    const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a[1]},${a[0]};${b[1]},${b[0]}?overview=full&geometries=geojson`,{signal:ctl.signal});
+    const j=await r.json();const g=j.routes[0];
+    return cacheR[key]={pts:g.geometry.coordinates.map(c=>[c[1],c[0]]),km:+(g.distance/1000).toFixed(2),src:'osrm'};
+  }catch(e){
+    if(ka&&kb){const f=RUTAS[ka+'-'+kb],rv=RUTAS[kb+'-'+ka];if(f)return cacheR[key]={pts:f.pts,km:f.km,src:'cache'};if(rv)return cacheR[key]={pts:[...rv.pts].reverse(),km:rv.km,src:'cache'}}
+    return cacheR[key]={pts:[a,b],km:+(hav(a,b)*1.35).toFixed(2),src:'recta'};
+  }
+}
+function lerpRuta(pts,f){ // posición a fracción f de la polilínea
+  const segs=[];let tot=0;for(let i=1;i<pts.length;i++){const d=hav(pts[i-1],pts[i]);segs.push(d);tot+=d}
+  let t=f*tot;for(let i=0;i<segs.length;i++){if(t<=segs[i]){const u=segs[i]?t/segs[i]:0;return [pts[i][0]+(pts[i+1][0]-pts[i][0])*u,pts[i][1]+(pts[i+1][1]-pts[i][1])*u]}t-=segs[i]}
+  return pts[pts.length-1];
+}
+
+// ---------- Mapas ----------
+const STYLE='https://basemaps.cartocdn.com/gl/positron-gl-style/style.json';
+const maps={},mk={};
+function mkEl(cls,txt=''){const d=document.createElement('div');d.className='mk '+cls;d.textContent=txt;d.style.position='relative';return d}
+function mkMap(id,center,zoom){
+  const m=new maplibregl.Map({container:id,style:STYLE,center:[center[1],center[0]],zoom,attributionControl:{compact:true},interactive:true});
+  m.on('load',()=>{m.addSource('ruta',{type:'geojson',data:{type:'FeatureCollection',features:[]}});m.addLayer({id:'ruta',type:'line',source:'ruta',paint:{'line-color':'#0f8b8d','line-width':4,'line-opacity':.9},layout:{'line-cap':'round','line-join':'round'}})});
+  new ResizeObserver(()=>m.resize()).observe(document.getElementById(id));
+  return m;
+}
+function setRuta(m,pts){const f=()=>m.getSource('ruta')?.setData({type:'FeatureCollection',features:pts?[{type:'Feature',geometry:{type:'LineString',coordinates:pts.map(p=>[p[1],p[0]])}}]:[]});if(m.loaded()&&m.getSource('ruta'))f();else m.once('load',f)}
+function fitPts(m,pts,pad=40){if(!pts||pts.length<2)return;const b=new maplibregl.LngLatBounds();pts.forEach(p=>b.extend([p[1],p[0]]));m.fitBounds(b,{padding:pad,duration:600,maxZoom:15})}
+function setMk(m,key,pos,cls,txt){const k=m._container.id+key;if(!mk[k]){mk[k]=new maplibregl.Marker({element:mkEl(cls,txt)}).setLngLat([pos[1],pos[0]]).addTo(m)}else{mk[k].setLngLat([pos[1],pos[0]]);mk[k].getElement().className='mk '+cls}}
+function rmMk(m,key){const k=m._container.id+key;if(mk[k]){mk[k].remove();delete mk[k]}}
+maps.pax=mkMap('map-pax',[15.7700,-96.1300],13.2);
+maps.cho=mkMap('map-cho',S.cho.pos,13.5);
+// mapa del panel se crea al renderizar (su div vive dentro del panel)
+
+// ---------- Animación ----------
+let anim=null;
+function animar(pts,ms,onTick,onDone){
+  if(anim)cancelAnimationFrame(anim.raf);
+  const t0=performance.now();const a={};anim=a;
+  function step(t){if(anim!==a)return;const f=Math.min(1,(t-t0)/ms);const pos=lerpRuta(pts,f);onTick(pos,f);if(f<1)a.raf=requestAnimationFrame(step);else{anim=null;onDone&&onDone(pos)}}
+  a.raf=requestAnimationFrame(step);
+}
+function ponerCoche(pos){S.cho.pos=pos;publicar();const cls='car'+(S.argos?' argos':'');setMk(maps.pax,'car',pos,cls,'🚘');setMk(maps.cho,'car',pos,cls,'🚘');if(maps.pan)setMk(maps.pan,'car',pos,cls,'🚘')}
+
+// ---------- Flujo ----------
+let selO='CRU',selD='DRE',selM='efectivo',selPax=1,selCuando='ahora',selFecha='',selVuelo='';
+function nuevoViaje(){
+  const km=kmRuta(selO,selD);
+  S.v={id:Date.now()%100000,hora:toHora(new Date()),o:selO,d:selD,km,tarifa:tarifa(selO,selD)??tarifaKm(km),metodo:selM,pax:selPax,estado:'buscando',cho:S.cho.n,demo:false,rechazos:0,vuelo:selO==='HUX'?selVuelo.trim().toUpperCase():''};
+  S.viajes.push(S.v);S.tarjetaOk=false;S.stars=0;S.pago={ctx:null,fase:null};
+  if(selM==='tarjeta'){S.estado='preauth';S.v.estado='autorizando tarjeta';S.pago.ctx='hold'}else{S.estado='buscando'}
+  renderAll();
+  // marcar origen/destino en los mapas y dibujar la ruta del viaje
+  ruta(P[selO].c,P[selD].c,selO,selD).then(r=>{S.v.km=r.km;S.v.pts=r.pts;if(tarifa(selO,selD)==null)S.v.tarifa=tarifaKm(r.km);setRuta(maps.pax,r.pts);fitPts(maps.pax,r.pts);if(maps.pan)setRuta(maps.pan,r.pts);renderAll()});
+  setMk(maps.pax,'o',P[selO].c,'pin');setMk(maps.pax,'d',P[selD].c,'dest');
+  if(S.estado==='buscando')setTimeout(()=>{if(S.estado==='buscando'&&S.cho.online)ofrecer()},1400);
+}
+function programar(){const km=kmRuta(selO,selD);S.programados.push({id:Date.now()%100000,fecha:selFecha,o:selO,d:selD,km,tarifa:tarifa(selO,selD)??tarifaKm(km),metodo:selM,pax:selPax,vuelo:selO==='HUX'?selVuelo.trim().toUpperCase():''});S.programados.sort((a,b)=>a.fecha<b.fecha?-1:1);selCuando='ahora';selFecha='';renderAll()}
+function fechaTxt(f){return new Date(f).toLocaleString('es-MX',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
+function sos(quien){S.sos={quien,t:toHora(new Date()),pos:S.cho.pos.map(x=>x.toFixed(4)).join(', '),viaje:S.v.id};renderAll()}
+function sosBox(){if(!S.sos)return '';return `<div class="sosbox"><div class="row sb"><div><b style="font-weight:500;color:var(--bad)">Alerta SOS enviada · ${S.sos.t}</b><p>La central ve tu ubicación en vivo, el viaje y los datos del chofer. Si es emergencia, llama tú también.</p></div></div><div class="row" style="margin-top:8px"><a class="btn sm sos" href="tel:911">Llamar 911</a><button class="btn sm sec" data-act="sos-off">Falsa alarma</button></div></div>`}
+function publicar(){try{if(!S.v||SEGUIR)return;localStorage.setItem('ride',JSON.stringify({id:S.v.id,estado:S.estado,o:S.v.o,d:S.v.d,tarifa:S.v.tarifa,cho:S.cho,pos:S.cho.pos,pts:S.v.pts,t:Date.now()}))}catch(e){}}
+function buscar(){S.estado='buscando';S.v.estado='buscando';S.pago={ctx:null,fase:null};renderAll();setTimeout(()=>{if(S.estado==='buscando'&&S.cho.online)ofrecer()},1400)}
+function ofrecer(){
+  S.estado='solicitud';S.v.estado='ofrecido';S.cuenta=15;renderAll();
+  clearInterval(S.timer);if(AUTO==='solicitud')return;if(AUTO==='enviaje'){aceptar();return}S.timer=setInterval(()=>{S.cuenta--;if(S.cuenta<=0)rechazar();else{const e=document.getElementById('cuenta');if(e)e.textContent=S.cuenta}},1000);
+}
+function rechazar(){clearInterval(S.timer);S.v.rechazos++;S.estado='buscando';S.v.estado='buscando';renderAll();setTimeout(()=>{if(S.estado==='buscando')ofrecer()},2500)}
+async function aceptar(){
+  clearInterval(S.timer);S.estado='acamino';S.v.estado='chofer en camino';S.v.acepto=toHora(new Date());renderAll();
+  const r=await ruta(S.cho.pos,P[S.v.o].c,null,S.v.o);S.v.kmAprox=r.km;
+  setRuta(maps.cho,r.pts);fitPts(maps.cho,r.pts);setMk(maps.cho,'o',P[S.v.o].c,'pin');
+  setRuta(maps.pax,r.pts);fitPts(maps.pax,[...r.pts,P[S.v.d].c]);
+  renderAll();
+  animar(r.pts,6500,(pos,f)=>{ponerCoche(pos);const e=document.getElementById('eta');if(e)e.textContent=Math.max(1,Math.ceil(r.km/35*60*(1-f)))+' min'},()=>{S.llego=true;renderAll();if(AUTO==='enviaje'){llegue();iniciar()}});
+}
+async function iniciar(){
+  S.estado='enviaje';S.v.estado='en viaje';S.v.inicio=toHora(new Date());renderAll();
+  const r=S.v.pts?{pts:S.v.pts,km:S.v.km}:await ruta(P[S.v.o].c,P[S.v.d].c,S.v.o,S.v.d);
+  setRuta(maps.cho,r.pts);fitPts(maps.cho,r.pts);setMk(maps.cho,'d',P[S.v.d].c,'dest');rmMk(maps.cho,'o');
+  setRuta(maps.pax,r.pts);fitPts(maps.pax,r.pts);rmMk(maps.pax,'o');
+  animar(r.pts,9000,(pos,f)=>{if(AUTO==='enviaje'&&f>0.45){cancelAnimationFrame(anim.raf);anim=null}ponerCoche(pos);S.frac=f;document.querySelectorAll('.prog i').forEach(i=>i.style.width=(f*100)+'%');const e=document.getElementById('rest');if(e)e.textContent=(r.km*(1-f)).toFixed(1)+' km'},()=>{S.llego=true;renderAll()});
+}
+function llegue(){S.llego=false;S.estado='esperando';S.v.estado='chofer llegó';renderAll()}
+function terminar(){S.llego=false;S.v.obd=+(S.v.km*(1+(Math.random()-.5)*.03)).toFixed(2);S.estado='cobro';S.v.fin=toHora(new Date());
+  if(S.v.metodo==='efectivo'){S.v.estado='por cobrar en efectivo';renderAll();return}
+  S.v.estado='cobrando tarjeta';S.pago={ctx:null,fase:'capturando'};renderAll();
+  setTimeout(()=>{if(S.estado!=='cobro')return;
+    if(S.v.fallaCaptura&&!S.v.capturaOk){S.pago={ctx:'retry',fase:null};S.v.estado='cobro rechazado';renderAll();return}
+    capturaOk()},1500);
+}
+function capturaOk(){S.tarjetaOk=true;S.v.capturaOk=true;S.v.estado='pagado';S.v.pagado=true;S.pago={ctx:null,fase:null};renderAll();setTimeout(()=>{if(S.estado==='cobro'){S.estado='calificar';renderAll()}},1400)}
+function dejarDeuda(){S.deuda+=S.v.tarifa;S.v.deudaPax=true;S.v.pagado=true;S.v.estado='pagado por plataforma · pendiente pax';S.pago={ctx:null,fase:null};S.estado='calificar';renderAll()}
+function efectivoFin(){S.v.metodo='efectivo';S.v.estado='por cobrar en efectivo';S.v.hold=false;S.pago={ctx:null,fase:null};renderAll()}
+// Hoja de pago (demo): wallet + tarjeta con validación real; tarjetas de prueba tipo Stripe
+function hojaPago(ctx){const v=S.v;const monto=ctx==='deuda'?S.deuda:v.tarifa;
+  const titulo={hold:`Autorizar ${fmt(monto)}`,retry:`Tu banco rechazó el cobro`,deuda:`Pendiente: ${fmt(monto)}`}[ctx];
+  const sub={hold:'Sólo se aparta en tu tarjeta. Se cobra cuando termine el viaje; si cancelas antes, se libera.',retry:`Intenta con otra tarjeta, paga en efectivo a ${S.cho.n.split(' ')[0]} o déjalo pendiente en tu cuenta.`,deuda:'Del viaje anterior. Págalo para poder pedir otro viaje.'}[ctx];
+  return `<div class="eyebrow">Pago · <span style="color:var(--warn)">demo, no se cobra</span></div><h2 style="font-size:20px">${titulo}</h2><p>${sub}</p>
+  <button class="btn" data-act="wallet" style="margin:12px 0 10px;background:#000"> Pagar con ${WALLET}</button>
+  <p class="tiny" style="text-align:center;margin-bottom:6px">o con tarjeta</p>
+  <form id="f-card" novalidate>
+  <div class="field"><label>Número</label><input name="num" inputmode="numeric" placeholder="4242 4242 4242 4242" autocomplete="off"></div>
+  <div class="row"><div class="field" style="flex:1"><label>Vence</label><input name="exp" placeholder="MM/AA" inputmode="numeric"></div><div class="field" style="flex:1"><label>CVC</label><input name="cvc" placeholder="123" inputmode="numeric" maxlength="4"></div></div>
+  <p class="tiny" id="card-err" style="color:var(--bad);min-height:16px"></p>
+  <button class="btn teal" type="submit">${ctx==='hold'?'Autorizar':'Pagar'} ${fmt(monto)}</button></form>
+  <p class="tiny" style="margin-top:8px">Tarjetas de prueba: 4242 4242 4242 4242 aprueba · 4000 0000 0000 0002 rechaza · 4000 0000 0000 0341 autoriza pero falla al cobrar.</p>
+  ${ctx==='hold'?`<button class="btn ghost" data-act="efectivo-hold" style="margin-top:6px">Mejor pago en efectivo</button><button class="btn ghost" data-act="cancelar">Cancelar viaje</button>`:''}
+  ${ctx==='retry'?`<div class="row" style="margin-top:8px"><button class="btn sec" data-act="efectivo-fin">Pagar en efectivo</button><button class="btn ghost" data-act="deuda">Dejar pendiente</button></div>`:''}
+  ${ctx==='deuda'?`<button class="btn ghost" data-act="volver" style="margin-top:6px">Volver</button>`:''}`}
+
+function pagado(){S.v.estado='pagado';S.v.pagado=true;S.estado='calificar';renderAll()}
+function cerrar(){S.v.estado='terminado';S.v.stars=S.stars;if(S.stars){S.cho.rating=+((S.cho.rating*S.cho.califs+S.stars)/(S.cho.califs+1)).toFixed(2);S.cho.califs++}S.estado='recibo';renderAll()}
+function reset(){clearInterval(S.timer);S.sos=null;try{localStorage.removeItem('ride')}catch(e){}if(anim)cancelAnimationFrame(anim.raf);anim=null;S.estado='idle';S.v=null;['o','d'].forEach(k=>{rmMk(maps.pax,k);rmMk(maps.cho,k)});setRuta(maps.pax,null);setRuta(maps.cho,null);if(maps.pan)setRuta(maps.pan,null);S.llego=false;maps.pax.flyTo({center:[-96.13,15.77],zoom:13.2});maps.cho.flyTo({center:[S.cho.pos[1],S.cho.pos[0]],zoom:13.5});renderAll()}
+function cancelar(){if(S.v){S.v.estado='cancelado'}reset()}
+
+// ---------- Render: pasajero ----------
+function opts(sel){return Object.entries(P).map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${v.n}</option>`).join('')}
+function choferCard(extra=''){return `<div class="row" style="gap:12px"><div class="avatar">${S.cho.ini}</div><div style="flex:1"><div style="font-weight:500">${S.cho.n} <span class="tiny">★ ${S.cho.rating}</span></div><div class="tiny">${S.cho.coche} · ${S.cho.placas}</div>${S.argos?'<span class="badge ok">● Coche verificado · ARGOS</span>':''}</div>${extra}</div>`}
+function renderPax(){
+  const el=document.getElementById('sh-pax');const v=S.v;
+  const comKm=kmRuta(selO,selD),pre=tarifa(selO,selD)??tarifaKm(comKm);
+  const views={
+    idle:()=>`<div class="eyebrow">Pedir viaje</div><h2>¿A dónde vas?</h2>
+      <div class="field"><label>Desde</label><select data-sel="o">${opts(selO)}</select></div>
+      <div class="field"><label>Hasta</label><select data-sel="d">${opts(selD)}</select></div>
+      <div class="row sb" style="margin:8px 0 10px"><div><div class="precio">${fmt(pre)}</div><div class="tiny">${comKm} km · precio cerrado, sin sorpresas</div></div>
+        <div class="seg" style="width:130px"><button data-pax="1" class="${selPax===1?'on':''}">1</button><button data-pax="2" class="${selPax===2?'on':''}">2</button><button data-pax="3" class="${selPax===3?'on':''}">3</button><button data-pax="4" class="${selPax===4?'on':''}">4</button></div></div>
+      <div class="seg" style="margin-bottom:10px"><button data-met="efectivo" class="${selM==='efectivo'?'on':''}">💵 Efectivo</button><button data-met="tarjeta" class="${selM==='tarjeta'?'on':''}">💳 Tarjeta</button></div>
+      <div class="seg" style="margin-bottom:10px"><button data-cuando="ahora" class="${selCuando==='ahora'?'on':''}">Ahora</button><button data-cuando="programar" class="${selCuando==='programar'?'on':''}">📅 Programar</button></div>
+      ${selCuando==='programar'?`<div class="field" style="margin-top:0"><label>Fecha y hora de recogida</label><input type="datetime-local" data-in="fecha" value="${selFecha}" min="${new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16)}"></div>`:''}
+      ${selO==='HUX'?`<div class="field" style="margin-top:0"><label>Número de vuelo (opcional)</label><input data-in="vuelo" value="${selVuelo}" placeholder="WS 2270 · el chofer ve si se atrasa" autocapitalize="characters"></div>`:''}
+      ${S.programados.map((p,i)=>`<div class="card" style="margin-bottom:8px"><div class="row sb"><div><b style="font-weight:500">📅 ${fechaTxt(p.fecha)}</b><div class="tiny">${P[p.o].n} → ${P[p.d].n} · ${fmt(p.tarifa)} · ${p.metodo}${p.vuelo?' · ✈ '+p.vuelo:''}</div></div><div class="row" style="gap:6px"><button class="btn sm teal" data-act="prog-ahora" data-i="${i}">Pedir ya</button><button class="btn sm ghost" data-act="prog-cancel" data-i="${i}" style="padding:6px">✕</button></div></div></div>`).join('')}
+      ${S.deuda>0?`<div class="card" style="margin-bottom:10px;border-color:#f0c2c2"><div class="row sb"><div><b style="font-weight:500">Tienes ${fmt(S.deuda)} pendientes</b><div class="tiny">Tu banco rechazó el cobro del viaje anterior. El chofer ya recibió su pago.</div></div><button class="btn sm teal" data-act="pagar-deuda">Pagar</button></div></div>`:''}
+      <button class="btn" data-act="pedir" ${selO===selD||S.deuda>0||(selCuando==='programar'&&!selFecha)?'disabled':''}>${S.deuda>0?'Paga lo pendiente para pedir':selO===selD?'Elige otro destino':selCuando==='programar'?(selFecha?'Programar viaje · '+fmt(pre):'Elige fecha y hora'):'Pedir viaje · '+fmt(pre)}</button>
+      <div class="pie"><button data-act="historial">Mis viajes y facturas</button><a href="${SOPORTE('Hola, necesito ayuda con la app de viajes.')}" target="_blank" rel="noopener">Soporte 24/7 · WhatsApp</a></div>`,
+    historial:()=>{const mios=[...S.viajes].reverse().filter(x=>!x.demo||x.mio);return `<div class="row sb"><div class="eyebrow">Mis viajes</div><button class="btn sm ghost" data-act="volver">Cerrar</button></div><h2 style="font-size:20px">${mios.length} viajes</h2>
+      <div class="hist">${mios.map(x=>`<div class="card"><div class="row sb"><div><b style="font-weight:500">${x.hora} · ${P[x.o].n.split(' ·')[0]} → ${P[x.d].n.split(' ·')[0]}</b><div class="tiny">${x.km} km · ${fmt(x.tarifa)} · ${x.metodo} · ${x.cho.split(' ')[0]}${x.demo?' · ejemplo':''}</div></div>${x.factura?'<span class="badge ok">Facturado</span>':['terminado','pagado'].includes(x.estado)&&!x.deudaPax?`<button class="btn sm sec" data-act="facturar" data-id="${x.id}">Factura</button>`:`<span class="badge warn">${x.estado}</span>`}</div></div>`).join('')||'<p>Todavía no tienes viajes.</p>'}</div>
+      <p class="tiny">Recibo por correo al terminar cada viaje. Factura CFDI 4.0 al momento, con tus datos guardados.</p>`},
+    factura:()=>{const x=S.viajes.find(x=>x.id===S.factId);return x.factura?`<div class="eyebrow">Factura</div><h2 style="font-size:20px">Factura solicitada</h2><p>${fmt(x.tarifa)} · ${P[x.o].n} → ${P[x.d].n}<br>RFC ${x.factura.rfc} · ${x.factura.uso} · a ${x.factura.correo}</p><p class="tiny" style="margin-top:8px">En producción se timbra con un PAC (p. ej. Facturama, ~$1 por CFDI) y llega el PDF+XML al correo. En la demo no se timbra nada.</p><button class="btn" data-act="historial" style="margin-top:12px">Volver a mis viajes</button>`
+      :`<div class="row sb"><div class="eyebrow">Facturar viaje</div><button class="btn sm ghost" data-act="historial">Cancelar</button></div><h2 style="font-size:20px">${fmt(x.tarifa)} · ${P[x.o].n.split(' ·')[0]} → ${P[x.d].n.split(' ·')[0]}</h2>
+      <form id="f-cfdi" novalidate><div class="field"><label>RFC</label><input name="rfc" placeholder="XAXX010101000" autocapitalize="characters" required></div><div class="field"><label>Razón social</label><input name="razon" placeholder="Como aparece en tu constancia" required></div><div class="field"><label>Uso CFDI</label><select name="uso"><option value="G03">G03 · Gastos en general</option><option value="G01">G01 · Adquisición de mercancías</option><option value="S01">S01 · Sin efectos fiscales</option></select></div><div class="field"><label>Correo</label><input name="correo" type="email" placeholder="tu@correo.com" required></div><p class="tiny" id="cfdi-err" style="color:var(--bad);min-height:16px"></p><button class="btn" type="submit">Solicitar factura</button></form>`},
+    preauth:()=>S.pago.fase==='wallet'?`<div class="row" style="gap:12px"><div class="spin"></div><div><h2 style="font-size:19px">Confirmando con ${WALLET}…</h2><p>Face ID / huella (simulado)</p></div></div>`:hojaPago('hold'),
+    deuda:()=>S.pago.fase==='wallet'?`<div class="row" style="gap:12px"><div class="spin"></div><div><h2 style="font-size:19px">Confirmando con ${WALLET}…</h2></div></div>`:hojaPago('deuda'),
+    buscando:()=>`<div class="row" style="gap:12px"><div class="spin"></div><div><h2 style="font-size:19px">Buscando chofer cerca…</h2><p>${P[v.o].n} → ${P[v.d].n} · ${fmt(v.tarifa)} · ${v.metodo}${v.hold?' · <span style="color:var(--ok)">autorizada ••••'+v.last4+'</span>':''}</p>${v.rechazos?`<p class="tiny">Un chofer no pudo tomarlo, seguimos buscando.</p>`:''}</div></div><button class="btn ghost" data-act="cancelar" style="margin-top:10px">Cancelar</button>`,
+    solicitud:()=>views.buscando(),
+    acamino:()=>sosBox()+`<div class="eyebrow">Chofer en camino</div><h2 style="font-size:20px">${S.llego?'Tu chofer está llegando':'Llega en <span id="eta">'+Math.ceil((v.kmAprox||2)/35*60)+' min</span>'}</h2><div class="card" style="margin:10px 0">${choferCard()}</div><p>${v.o==='HUX'?`Te espera en la <b>salida de llegadas</b> con letrero a tu nombre${v.vuelo?' · vuelo '+v.vuelo:''}.`:`Te recoge en <b>${P[v.o].n}</b>.`} Comparte tu viaje o cancélalo sin costo antes de que llegue.</p><div class="row" style="margin-top:10px"><button class="btn sec sm" data-act="compartir">Compartir en vivo</button><button class="btn sm sos" data-act="sos" data-who="Sofía (pasajera)">SOS</button><button class="btn ghost sm" data-act="cancelar">Cancelar</button></div>`+pie(),
+    esperando:()=>sosBox()+`<div class="eyebrow">Tu chofer llegó</div><h2 style="font-size:20px">${S.cho.n.split(' ')[0]} te espera afuera</h2><div class="card" style="margin:10px 0">${choferCard()}</div><p>Confirma las placas <b>${S.cho.placas}</b> antes de subir.</p><div class="row" style="margin-top:10px"><button class="btn sec sm" data-act="compartir">Compartir en vivo</button><button class="btn sm sos" data-act="sos" data-who="Sofía (pasajera)">SOS</button></div>`+pie(),
+    enviaje:()=>sosBox()+`<div class="eyebrow">En viaje</div><h2 style="font-size:20px">${S.llego?'Llegaste a '+P[v.d].n:'Hacia '+P[v.d].n}</h2><div class="prog" style="margin:10px 0"><i></i></div><p>Faltan <span id="rest">${v.km} km</span> · ${fmt(v.tarifa)} · ${v.metodo}</p><div class="card" style="margin-top:10px">${choferCard()}</div><div class="row" style="margin-top:10px"><button class="btn sec sm" data-act="compartir">Compartir en vivo</button><button class="btn sm sos" data-act="sos" data-who="Sofía (pasajera)">SOS</button></div>`+pie(),
+    cobro:()=>v.metodo==='efectivo'
+      ?`<div class="eyebrow">Llegaste</div><h2 style="font-size:20px">Paga ${fmt(v.tarifa)} en efectivo</h2><p>${v.fallaCaptura&&!v.hold?'Tu banco rechazó el cobro, así que ':''}Dale el efectivo a ${S.cho.n.split(' ')[0]}. Él confirma en su app y el viaje se cierra.</p><div class="row" style="margin-top:12px;gap:10px"><div class="spin"></div><p>Esperando confirmación del chofer…</p></div>`
+      :S.tarjetaOk?`<div class="eyebrow">Pago aprobado</div><h2 style="font-size:20px">Listo, ${fmt(v.tarifa)} pagados</h2><p>Tarjeta ••••${v.last4}. Recibo en tu correo.</p>`
+      :S.pago.ctx==='retry'?(S.pago.fase==='wallet'?`<div class="row" style="gap:12px"><div class="spin"></div><div><h2 style="font-size:19px">Confirmando con ${WALLET}…</h2></div></div>`:hojaPago('retry'))
+      :`<div class="eyebrow">Llegaste</div><h2 style="font-size:20px">Cobrando ${fmt(v.tarifa)}</h2><div class="row" style="margin-top:8px;gap:10px"><div class="spin"></div><p>A tu tarjeta ••••${v.last4}, ya autorizada. No tienes que hacer nada.</p></div>`,
+    calificar:()=>`<div class="eyebrow">Viaje terminado</div><h2 style="font-size:20px">¿Cómo estuvo ${S.cho.n.split(' ')[0]}?</h2><div class="stars" style="margin:10px 0 14px">${[1,2,3,4,5].map(i=>`<button data-star="${i}" class="${i<=S.stars?'on':''}">★</button>`).join('')}</div><button class="btn" data-act="cerrar" ${S.stars?'':'disabled'}>${S.stars?'Enviar calificación':'Elige estrellas'}</button><button class="btn ghost" data-act="cerrar" style="margin-top:6px">Omitir</button>`,
+    recibo:()=>`<div class="eyebrow">Recibo</div><h2 style="font-size:20px">${fmt(v.tarifa)} · ${v.deudaPax?'pendiente de pago':v.metodo}</h2><p>${P[v.o].n} → ${P[v.d].n}<br>${v.km} km · ${v.inicio}–${v.fin} · ${S.cho.n}${v.stars?' · ★ '+v.stars:''}</p><button class="btn" data-act="reset" style="margin-top:12px">Nuevo viaje</button>`,
+  };
+  el.innerHTML=views[S.estado]();
+}
+function pie(){return `<div class="pie"><span class="tiny">Viaje #${S.v?S.v.id:''}</span><a href="${SOPORTE('Hola, necesito ayuda con mi viaje #'+(S.v?S.v.id:''))}" target="_blank" rel="noopener">Soporte 24/7 · WhatsApp</a></div>`}
+// ---------- Render: chofer ----------
+function resumenDia(){const mios=S.viajes.filter(x=>x.cho===S.cho.n&&['terminado','pagado'].includes(x.estado));const bruto=mios.reduce((a,x)=>a+x.tarifa,0);const com=bruto*S.comision/100;return {n:mios.length,bruto,com,neto:bruto-com}}
+function renderCho(){
+  const el=document.getElementById('sh-cho');const v=S.v;const r=resumenDia();
+  const dia=`<div class="card" style="margin-top:12px"><div class="eyebrow">Hoy</div><div class="row sb"><div><b style="font-weight:300;font-size:24px">${fmt(r.neto)}</b><div class="tiny">neto · ${r.n} viajes · comisión ${S.comision}% = ${fmt(r.com)}</div></div><span class="tiny">★ ${S.cho.rating}</span></div>${S.argos?`<div class="tiny" style="margin-top:6px;color:var(--ok)">● ARGOS conectado · coche verificado</div>`:''}</div>`;
+  const onoff=`<div class="row sb"><div><div class="eyebrow">${S.cho.online?'En línea':'Fuera de línea'}</div><h2 style="font-size:20px">${S.cho.online?'Esperando viajes':'Conéctate para recibir viajes'}</h2></div><div class="sw" style="margin:0"><button class="tog ${S.cho.online?'on':''}" data-act="online" aria-label="En línea"></button></div></div>`;
+  const views={
+    idle:()=>onoff+dia,
+    preauth:()=>onoff+dia,
+    deuda:()=>onoff+dia,
+    buscando:()=>onoff+dia,
+    solicitud:()=>`<div class="row sb"><div class="eyebrow">Nueva solicitud</div><span class="badge warn"><span id="cuenta">${S.cuenta}</span> s</span></div>
+      <h2 style="font-size:20px">${P[v.o].n}<br><span style="color:var(--gris)">→ ${P[v.d].n}</span></h2>
+      <p>${v.km} km de viaje · a ${S.v.kmAprox?S.v.kmAprox+' km':(hav(S.cho.pos,P[v.o].c)*1.35).toFixed(1)+' km'} de ti · ${v.pax} pax · ${v.metodo}</p>${v.hold?'<span class="badge ok">● Pago garantizado · tarjeta autorizada</span> ':''}${v.vuelo?`<span class="badge">✈ Vuelo ${v.vuelo} · recoger en llegadas</span>`:''}
+      <div class="row sb" style="margin:10px 0"><div class="precio">${fmt(v.tarifa*(1-S.comision/100))} <small>ganas (tarifa ${fmt(v.tarifa)})</small></div></div>
+      <div class="row"><button class="btn teal" data-act="aceptar">Aceptar</button><button class="btn sec" data-act="rechazar" style="width:40%">Rechazar</button></div>`,
+    acamino:()=>sosBox()+`<div class="eyebrow">Ve por Sofía</div><h2 style="font-size:20px">${P[v.o].n}</h2><p>Llegas en <span id="eta">${Math.ceil((v.kmAprox||2)/35*60)} min</span> · ${v.pax} pax · luego a ${P[v.d].n}${v.vuelo?' · ✈ '+v.vuelo+', llegadas':''}</p><div class="row" style="margin-top:12px"><button class="btn ${S.llego?'teal':''}" data-act="llegue" ${S.llego?'':'disabled'}>${S.llego?'Llegué':'Llegué (en camino…)'}</button><button class="btn sm sos" data-act="sos" data-who="Luis (chofer)">SOS</button></div>`,
+    esperando:()=>sosBox()+`<div class="eyebrow">Estás en el punto</div><h2 style="font-size:20px">Esperando a Sofía</h2><p>${v.pax} pax · destino ${P[v.d].n} · ${fmt(v.tarifa)} ${v.metodo}</p><div class="row" style="margin-top:12px"><button class="btn teal" data-act="iniciar">Iniciar viaje</button><button class="btn sm sos" data-act="sos" data-who="Luis (chofer)">SOS</button></div>`,
+    enviaje:()=>sosBox()+`<div class="eyebrow">En viaje</div><h2 style="font-size:20px">Hacia ${P[v.d].n}</h2><div class="prog" style="margin:10px 0"><i style="width:${(S.frac||0)*100}%"></i></div><p>Faltan <span id="rest">${v.km} km</span></p><div class="row" style="margin-top:12px"><button class="btn ${S.llego?'teal':''}" data-act="terminar" ${S.llego?'':'disabled'}>${S.llego?'Terminar viaje':'Terminar viaje (al llegar)'}</button><button class="btn sm sos" data-act="sos" data-who="Luis (chofer)">SOS</button></div>`,
+    cobro:()=>(v.metodo==='efectivo'
+      ?`<div class="eyebrow">Llegaste</div><h2 style="font-size:20px">Cobra ${fmt(v.tarifa)} en efectivo</h2><p>Tu neto: ${fmt(v.tarifa*(1-S.comision/100))}. La comisión se descuenta de tus viajes con tarjeta o de tu saldo.</p><button class="btn teal" data-act="pagado" style="margin-top:12px">Ya me pagaron</button>`
+      :S.tarjetaOk?`<div class="eyebrow">Pagado en app</div><h2 style="font-size:20px">${fmt(v.tarifa)} ✓</h2><p>Tu neto ${fmt(v.tarifa*(1-S.comision/100))} entra a tu liquidación semanal.</p>`
+      :S.pago.ctx==='retry'?`<div class="eyebrow">Cobro rechazado</div><h2 style="font-size:20px">El banco de Sofía rechazó el cobro</h2><p>Ella puede pagarte <b>${fmt(v.tarifa)} en efectivo</b> o intentar otra tarjeta. Si no, la plataforma te paga igual y le cobra a ella después.</p><div class="row" style="margin-top:8px;gap:10px"><div class="spin"></div><p>Esperando a Sofía…</p></div>`
+      :`<div class="eyebrow">Llegaste</div><h2 style="font-size:20px">Cobrando en app</h2><div class="row" style="margin-top:8px;gap:10px"><div class="spin"></div><p>Tarjeta autorizada desde que pidió el viaje; tu pago está garantizado.</p></div>`)+argosViaje(),
+    calificar:()=>`<div class="eyebrow">Viaje cerrado</div><h2 style="font-size:20px">+${fmt(v.tarifa*(1-S.comision/100))}</h2><p>${P[v.o].n} → ${P[v.d].n} · ${v.km} km${v.deudaPax?'<br><span style="color:var(--ok)">Pagado por la plataforma.</span> El cobro al pax queda pendiente en su cuenta.':''}</p>`+argosViaje()+dia,
+    recibo:()=>onoff+dia,
+  };
+  el.innerHTML=(views[S.estado]||views.idle)();
+}
+function argosViaje(){if(!S.argos||!S.v||!S.v.obd)return '';const v=S.v;const dif=Math.abs(v.obd-v.km);return `<div class="argos-box" style="margin-top:12px"><div class="eyebrow">ARGOS · lo que midió el coche</div><div class="g"><div><b>${v.obd} km</b><span>odómetro OBD</span></div><div><b>${v.km} km</b><span>GPS del viaje</span></div><div><b>${(v.obd/12.5).toFixed(1)} L</b><span>gasolina ≈ ${fmt(v.obd/12.5*24.5)}</span></div><div><b>91 °C · 14.1 V</b><span>motor · batería</span></div></div><div class="al ${dif<0.5?'ok':'warn'}">${dif<0.5?'Km del coche y km del viaje cuadran. Viaje verificado.':'Diferencia de '+dif.toFixed(1)+' km entre coche y app: revisar.'}</div></div>`}
+
+// ---------- Render: panel ----------
+function renderPan(){
+  const hechos=S.viajes.filter(x=>['terminado','pagado'].includes(x.estado));const bruto=hechos.reduce((a,x)=>a+x.tarifa,0);const com=bruto*S.comision/100;
+  const online=1+S.otros.length;const tarj=hechos.filter(x=>x.metodo==='tarjeta').reduce((a,x)=>a+x.tarifa,0);
+  const filas=[...S.viajes].reverse().map(x=>`<tr class="${x===S.v&&!['terminado','cancelado'].includes(x.estado)?'live':''}"><td>${x.hora}</td><td>${P[x.o].n.split(' ·')[0]} → ${P[x.d].n.split(' ·')[0]}<div class="tiny">${x.km} km${x.vuelo?' · ✈ '+x.vuelo:''}${x.factura?' · CFDI':''}${x.demo?' · ejemplo':''}</div></td><td>${x.cho.split(' ')[0]}</td><td>${x.metodo}</td><td style="text-align:right">${fmt(x.tarifa)}</td><td><span class="badge ${x.estado==='terminado'||x.estado==='pagado'?'ok':x.estado==='cancelado'?'bad':'warn'}">${x.estado}</span></td>${S.argos?`<td>${x.obd?`<span class="badge ${Math.abs(x.obd-x.km)<0.5?'ok':'warn'}">${x.obd.toFixed(1)} km OBD</span>`:'<span class="badge gray">—</span>'}</td>`:''}</tr>`).join('');
+  const chos=[{n:S.cho.n,est:S.estado==='solicitud'?'solicitud':['idle','buscando','recibo','preauth','deuda','historial','factura'].includes(S.estado)?(S.cho.online?'libre':'fuera'):'en viaje',coche:S.cho.coche,v:14.1,obd:S.viajes.filter(x=>x.cho===S.cho.n&&x.obd).reduce((a,x)=>a+x.obd,0),rep:S.viajes.filter(x=>x.cho===S.cho.n&&x.obd).reduce((a,x)=>a+x.km,0)},...S.otros];
+  document.getElementById('pan-top').innerHTML=`
+    ${S.sos?`<div class="sosbox"><div class="row sb"><div><b style="font-weight:500;color:var(--bad)">🆘 SOS · ${S.sos.quien} · ${S.sos.t}</b><p>Viaje #${S.sos.viaje} · ${S.cho.n} · ${S.cho.coche} · ${S.cho.placas} · posición ${S.sos.pos} (en vivo en el mapa). Protocolo: llamar al pax y al chofer, luego 911 si no contestan.</p></div><button class="btn sm sec" data-act="sos-off">Atendida</button></div></div>`:''}
+    <div class="kpis"><div class="kpi"><b>${hechos.length}</b><span>viajes hoy</span></div><div class="kpi"><b>${fmt(bruto)}</b><span>bruto</span></div><div class="kpi"><b>${fmt(com)}</b><span>comisión ${S.comision}%</span></div><div class="kpi"><b>${online}</b><span>choferes en línea</span></div></div>
+    <p class="tiny" style="margin-top:8px">Cobrado en app (tarjeta): ${fmt(tarj)} · en efectivo: ${fmt(bruto-tarj)} · comisión sobre efectivo se descuenta del saldo del chofer.${S.facturas?` · Facturas CFDI solicitadas: ${S.facturas}`:''}${S.deuda>0?` · <span style="color:var(--bad)">Cobros pendientes a pasajeros: ${fmt(S.deuda)}</span>`:''}</p>`;
+  document.getElementById('pan-bot').innerHTML=`<h3>Viajes del día</h3><div class="tw"><table><thead><tr><th>Hora</th><th>Ruta</th><th>Chofer</th><th>Pago</th><th style="text-align:right">Tarifa</th><th>Estado</th>${S.argos?'<th>ARGOS</th>':''}</tr></thead><tbody>${filas||'<tr><td colspan="7" class="tiny">Sin viajes todavía</td></tr>'}</tbody></table></div>
+    ${S.programados.length?`<h3>Viajes programados</h3><div class="tw"><table><thead><tr><th>Cuándo</th><th>Ruta</th><th>Pax</th><th>Pago</th><th style="text-align:right">Tarifa</th></tr></thead><tbody>${S.programados.map(p=>`<tr><td>${fechaTxt(p.fecha)}</td><td>${P[p.o].n.split(' ·')[0]} → ${P[p.d].n.split(' ·')[0]}${p.vuelo?`<div class="tiny">✈ ${p.vuelo} · se ajusta si el vuelo se atrasa</div>`:''}</td><td>${p.pax}</td><td>${p.metodo}</td><td style="text-align:right">${fmt(p.tarifa)}</td></tr>`).join('')}</tbody></table></div><p class="tiny">Se ofrece a choferes cercanos 30 min antes; si nadie lo toma, la central lo asigna a mano.</p>`:''}
+    <h3>Choferes</h3><div class="tw"><table><thead><tr><th>Chofer</th><th>Coche</th><th>Estado</th>${S.argos?'<th>Coche (ARGOS)</th>':''}</tr></thead><tbody>${chos.map(c=>`<tr><td>${c.n}</td><td>${c.coche}</td><td><span class="badge ${c.est==='libre'?'ok':c.est==='fuera'?'gray':'warn'}">${c.est}</span></td>${S.argos?`<td>${argosChofer(c)}</td>`:''}</tr>`).join('')}</tbody></table></div>
+    ${S.argos?argosPanel(chos):!CON_ARGOS?'':`<div class="card" style="margin-top:14px"><div class="eyebrow">Sin ARGOS</div><p>La plataforma sólo sabe lo que reporta el celular del chofer: ubicación mientras la app está abierta y los viajes que pasan por la app. Km reales, gasolina y estado del coche no se ven.</p></div>`}`;
+  if(!maps.pan){maps.pan=mkMap('map-pan',[15.7690,-96.1250],12.4);maps.pan.on('load',()=>{S.otros.forEach((c,i)=>setMk(maps.pan,'ot'+i,c.pos,'car idle'+(S.argos?' argos':''),'🚘'));ponerCoche(S.cho.pos)})}
+  else{S.otros.forEach((c,i)=>setMk(maps.pan,'ot'+i,c.pos,'car idle'+(S.argos?' argos':''),'🚘'))}
+}
+function argosChofer(c){const al=[];if(c.v<12.2)al.push(`<span class="badge warn">batería ${c.v} V</span>`);if(c.obd-c.rep>2)al.push(`<span class="badge bad">+${(c.obd-c.rep).toFixed(1)} km fuera de app</span>`);if(!al.length)al.push('<span class="badge ok">● verificado</span>');return al.join(' ')}
+function argosPanel(chos){const fuera=chos.filter(c=>c.obd-c.rep>2);return `<div class="argos-box" style="margin-top:14px"><div class="eyebrow">ARGOS · lo que el celular no te dice</div>
+  <div class="g"><div><b>${chos.length}/${chos.length}</b><span>coches con equipo</span></div><div><b>${fuera.length}</b><span>con km fuera de la app hoy</span></div><div><b>${chos.filter(c=>c.v<12.2).length}</b><span>alertas de batería</span></div><div><b>0</b><span>fallas de motor</span></div></div>
+  ${fuera.map(c=>`<div class="al bad">${c.n}: el coche recorrió ${c.obd.toFixed(1)} km y la app registró ${c.rep.toFixed(1)}. Probable viaje cobrado fuera de la plataforma.</div>`).join('')}
+  ${chos.filter(c=>c.v<12.2).map(c=>`<div class="al">${c.n}: batería ${c.v} V al apagar. Avisarle antes de que no arranque mañana.</div>`).join('')}
+  <div class="al ok">Ubicación del coche aunque el chofer cierre la app o se quede sin batería el celular.</div></div>`}
+
+function renderAll(){renderPax();renderCho();renderPan();publicar();document.getElementById('tog-argos').classList.toggle('on',S.argos)}
+
+// ---------- Eventos ----------
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act],[data-sel],[data-pax],[data-met],[data-star],[data-tab],[data-cuando]');if(!b)return;
+  if(b.dataset.cuando){selCuando=b.dataset.cuando;renderPax();return}
+  if(b.dataset.tab){document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));['pax','cho','pan'].forEach(k=>document.getElementById('dev-'+k).classList.toggle('on',k===b.dataset.tab));Object.values(maps).forEach(m=>setTimeout(()=>m.resize(),50));return}
+  if(b.dataset.pax){selPax=+b.dataset.pax;renderPax();return}
+  if(b.dataset.met){selM=b.dataset.met;renderPax();return}
+  if(b.dataset.star){S.stars=+b.dataset.star;renderPax();return}
+  const a=b.dataset.act;
+  if(a==='pedir'){if(selCuando==='programar')programar();else nuevoViaje()}
+  if(a==='prog-ahora'){const p=S.programados.splice(+b.dataset.i,1)[0];selO=p.o;selD=p.d;selM=p.metodo;selPax=p.pax;selVuelo=p.vuelo;nuevoViaje()}
+  if(a==='prog-cancel'){S.programados.splice(+b.dataset.i,1);renderAll()}
+  if(a==='historial'){S.estado='historial';renderAll()}
+  if(a==='facturar'){S.factId=+b.dataset.id;S.estado='factura';renderAll()}
+  if(a==='sos')sos(b.dataset.who);
+  if(a==='sos-off'){S.sos=null;renderAll()}
+  if(a==='efectivo-hold'){S.v.metodo='efectivo';selM='efectivo';buscar()}
+  if(a==='efectivo-fin')efectivoFin();
+  if(a==='deuda')dejarDeuda();
+  if(a==='pagar-deuda'){S.estado='deuda';S.pago={ctx:'deuda',fase:null};renderAll()}
+  if(a==='volver'){S.estado='idle';S.pago={ctx:null,fase:null};renderAll()}
+  if(a==='wallet'){const ctx=S.pago.ctx;S.pago.fase='wallet';renderAll();setTimeout(()=>{S.pago.fase=null;pagoAprobado(ctx,'wallet')},1500)}
+  if(a==='cancelar')cancelar();
+  if(a==='reset')reset();
+  if(a==='aceptar')aceptar();
+  if(a==='rechazar')rechazar();
+  if(a==='llegue')llegue();
+  if(a==='terminar')terminar();
+  if(a==='iniciar')iniciar();
+  if(a==='pagado')pagado();
+  if(a==='cerrar')cerrar();
+  if(a==='compartir'){const url=`${location.origin}${location.pathname}?viaje=${S.v.id}`;const text=`Voy en viaje con ${S.cho.n} · ${S.cho.coche} · placas ${S.cho.placas}. Sígueme en vivo: ${url}`;if(navigator.share&&/Mobi/.test(navigator.userAgent))navigator.share({text}).catch(()=>{});else{navigator.clipboard?.writeText(text);b.textContent='Liga copiada ✓'}}
+  if(a==='online'){S.cho.online=!S.cho.online;renderAll();if(S.cho.online&&S.estado==='buscando')setTimeout(ofrecer,800)}
+});
+document.addEventListener('change',e=>{
+  if(e.target.dataset.sel==='o'){selO=e.target.value;renderPax()}
+  if(e.target.dataset.sel==='d'){selD=e.target.value;renderPax()}
+  if(e.target.dataset.in==='fecha'){selFecha=e.target.value;renderPax()}
+  if(e.target.dataset.in==='vuelo'){selVuelo=e.target.value;renderPax()}
+  if(e.target.id==='com'){S.comision=Math.min(40,Math.max(0,+e.target.value||0));renderAll()}
+});
+if(!CON_ARGOS)document.querySelectorAll('.sw span,#tog-argos').forEach(e=>e.style.display='none');
+document.getElementById('tog-argos').addEventListener('click',()=>{S.argos=!S.argos;const u=new URL(location);u.searchParams.set('argos',S.argos?'1':'0');history.replaceState(null,'',u);renderAll();ponerCoche(S.cho.pos)});
+// Factura CFDI: valida RFC y correo; en producción se timbra con PAC. Demo: sólo se registra.
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='f-cfdi')return;e.preventDefault();
+  const f=new FormData(e.target),rfc=(f.get('rfc')||'').trim().toUpperCase(),razon=(f.get('razon')||'').trim(),correo=(f.get('correo')||'').trim(),err=document.getElementById('cfdi-err');
+  if(!/^[A-ZÑ&]{3,4}\d{6}[A-Z0-9]{3}$/.test(rfc)){err.textContent='RFC inválido (12 o 13 caracteres, p. ej. XAXX010101000).';return}
+  if(razon.length<3){err.textContent='Escribe la razón social.';return}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)){err.textContent='Correo inválido.';return}
+  const x=S.viajes.find(x=>x.id===S.factId);x.factura={rfc,razon,uso:f.get('uso'),correo};S.facturas++;renderAll();
+});
+// Pago con tarjeta: validación real (Luhn, vigencia, CVC). Modo demo: no se cobra nada.
+document.addEventListener('submit',e=>{
+  if(e.target.id!=='f-card')return;e.preventDefault();
+  const f=new FormData(e.target),num=(f.get('num')||'').replace(/\D/g,''),exp=(f.get('exp')||'').trim(),cvc=(f.get('cvc')||'').trim();
+  const err=document.getElementById('card-err');
+  const luhn=s=>{let t=0,alt=false;for(let i=s.length-1;i>=0;i--){let n=+s[i];if(alt){n*=2;if(n>9)n-=9}t+=n;alt=!alt}return s.length>=13&&t%10===0};
+  const m=exp.match(/^(\d{2})\/?(\d{2})$/);const hoy=new Date();const vig=m&&+m[1]>=1&&+m[1]<=12&&(+('20'+m[2])>hoy.getFullYear()||(+('20'+m[2])===hoy.getFullYear()&&+m[1]>=hoy.getMonth()+1));
+  if(!luhn(num)){err.textContent='Número de tarjeta inválido.';return}
+  if(!vig){err.textContent='Fecha de vencimiento inválida o vencida (MM/AA).';return}
+  if(!/^\d{3,4}$/.test(cvc)){err.textContent='CVC de 3 dígitos.';return}
+  err.textContent='';const btn=e.target.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Procesando…';
+  const ctx=S.pago.ctx;
+  setTimeout(()=>{
+    if(num==='4000000000000002'||(ctx!=='hold'&&num==='4000000000000341')){btn.disabled=false;btn.textContent=(ctx==='hold'?'Autorizar ':'Pagar ')+fmt(ctx==='deuda'?S.deuda:S.v.tarifa);const e2=document.getElementById('card-err');if(e2)e2.textContent='Tu banco rechazó la tarjeta. Prueba otra o paga en efectivo.';return}
+    pagoAprobado(ctx,num);
+  },1200);
+});
+// Resultado de un pago aprobado según el contexto: hold (al pedir), retry (al cobrar), deuda (pendiente)
+function pagoAprobado(ctx,num){
+  const last4=num==='wallet'?WALLET.replace(' Pay',' Pay'):num.slice(-4);
+  if(ctx==='hold'){S.v.hold=true;S.v.last4=last4;S.v.fallaCaptura=(num==='4000000000000341');buscar();return}
+  if(ctx==='retry'){S.v.last4=last4;S.v.fallaCaptura=false;capturaOk();return}
+  if(ctx==='deuda'){S.viajes.filter(x=>x.deudaPax).forEach(x=>{x.deudaPax=false;x.estado='pagado'});S.deuda=0;S.estado='idle';S.pago={ctx:null,fase:null};renderAll()}
+}
+// Arranque
+if(SEGUIR){document.body.classList.add('seguir');document.querySelector('#dev-pax .lbl').textContent='Siguiendo el viaje · liga compartida';
+  const renderSeguir=()=>{let r=null;try{r=JSON.parse(localStorage.getItem('ride'))}catch(e){}
+    const el=document.getElementById('sh-pax');
+    if(!r||String(r.id)!==SEGUIR||['idle','recibo','calificar'].includes(r.estado)){el.innerHTML=`<div class="eyebrow">Viaje compartido</div><h2 style="font-size:20px">Este viaje ya terminó o no está activo</h2><p>La liga deja de mostrar ubicación cuando el viaje se cierra.</p>`;return}
+    el.innerHTML=`<div class="eyebrow">Sofía va en camino · en vivo</div><h2 style="font-size:20px">${r.estado==='acamino'?'El chofer va por ella':r.estado==='esperando'?'Subiendo al coche':'Hacia '+P[r.d].n}</h2><div class="card" style="margin:10px 0"><div class="row" style="gap:12px"><div class="avatar">${r.cho.ini}</div><div><div style="font-weight:500">${r.cho.n} <span class="tiny">★ ${r.cho.rating}</span></div><div class="tiny">${r.cho.coche} · ${r.cho.placas}</div></div></div></div><p>${P[r.o].n} → ${P[r.d].n} · ${fmt(r.tarifa)} · actualizado ${toHora(new Date(r.t))}</p>`;
+    setMk(maps.pax,'car',r.pos,'car','🚘');setMk(maps.pax,'d',P[r.d].c,'dest');if(r.pts&&!maps.pax._rutaOk){setRuta(maps.pax,r.pts);fitPts(maps.pax,r.pts);maps.pax._rutaOk=true}};
+  renderAll=renderSeguir;window.addEventListener('storage',ev=>{if(ev.key==='ride')renderSeguir()});maps.pax.once('load',renderSeguir);
+}
+maps.pax.on('load',()=>{if(!SEGUIR)ponerCoche(S.cho.pos)});
+maps.cho.on('load',()=>{ponerCoche(S.cho.pos);S.otros.forEach((c,i)=>setMk(maps.cho,'ot'+i,c.pos,'car idle','🚘'))});
+renderAll();
+if(AUTO)maps.pax.once('load',()=>setTimeout(nuevoViaje,600));
+</script>
+</body>
+</html>
